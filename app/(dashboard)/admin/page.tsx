@@ -1,6 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  User,
+  Mail,
+  Phone,
+  Shield,
+  Pencil,
+  Trash2,
+  Search,
+} from "lucide-react";
 
 
 export default function Admin() {
@@ -10,6 +19,7 @@ export default function Admin() {
   const [editModal, setEditModal] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [search, setSearch] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -70,117 +80,192 @@ export default function Admin() {
       fetchAdmins();
     }
   };
+  const filteredAdmins = admins.filter((a) =>
+    a.name.toLowerCase().includes(search.toLowerCase())
+  );
 
- const confirmDelete = async () => {
-  if (!deleteId) return;
+  const confirmDelete = async () => {
+    if (!deleteId) return;
 
-  await fetch(`/api/admin/${deleteId}`, {
-    method: "DELETE",
-  });
+    await fetch(`/api/admin/${deleteId}`, {
+      method: "DELETE",
+    });
 
-  setDeleteId(null);
-  setShowSuccess(true);
-  fetchAdmins();
+    setDeleteId(null);
+    setShowSuccess(true);
+    fetchAdmins();
 
-  // auto hide success popup
-  setTimeout(() => setShowSuccess(false), 2000);
-};
+    // auto hide success popup
+    setTimeout(() => setShowSuccess(false), 2000);
+  };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
 
       {/* HEADER */}
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Admin Management</h1>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            Admin Management
+          </h1>
+          <p className="text-sm text-gray-500">
+            Manage all admins in one place
+          </p>
+        </div>
 
         <button
           onClick={() => setShowModal(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg"
+          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-xl shadow hover:bg-blue-700"
         >
           + Add Admin
         </button>
       </div>
 
+      {/* STATS */}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="bg-white p-4 rounded-xl shadow border">
+          <p className="text-sm text-gray-500">Total Admins</p>
+          <h2 className="text-xl font-bold">{admins.length}</h2>
+        </div>
+
+        <div className="bg-white p-4 rounded-xl shadow border">
+          <p className="text-sm text-gray-500">Super Admin</p>
+          <h2 className="text-xl font-bold text-blue-600">
+            {admins.filter(a => a.role === "super_admin").length}
+          </h2>
+        </div>
+
+        <div className="bg-white p-4 rounded-xl shadow border">
+          <p className="text-sm text-gray-500">Total Staff</p>
+          <h2 className="text-xl font-bold text-green-600">
+            {admins.length}
+          </h2>
+        </div>
+        <div className="bg-white p-4 rounded-xl shadow border flex items-center gap-3">
+  <Search size={18} className="text-gray-400" />
+
+        <input
+          type="text"
+          placeholder="Search admin..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full outline-none text-sm"
+        />
+      </div>
+      </div>
+       
+
       {/* TABLE */}
-      <div className="bg-white p-5 rounded-2xl shadow border">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-gray-500">
-              <th className="text-left py-2">Name</th>
-              <th className="text-left py-2">Email</th>
-              <th className="text-left py-2">Phone</th>
-              <th className="text-left py-2">Role</th>
-              <th className="text-left py-2">Action</th>
-            </tr>
-          </thead>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-          <tbody>
-            {admins.map((a) => (
-              <tr key={a.id} className="border-b hover:bg-gray-50">
-                <td className="py-2">{a.name}</td>
-                <td>{a.email}</td>
-                <td>{a.phone}</td>
-                <td className="text-blue-600">{a.role}</td>
+        {filteredAdmins.map((a) => (
+          <div
+            key={a.id}
+            className="bg-white p-5 rounded-2xl shadow border hover:shadow-lg transition"
+          >
 
-                <td className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(a)}
-                    className="text-blue-600"
-                  >
-                    Edit
-                  </button>
+            {/* HEADER */}
+            <div className="flex justify-between items-center mb-3">
 
-                  <button
-                    onClick={() => setDeleteId(a.id)}
-                    className="text-red-600"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              <div className="flex items-center gap-2">
+                <div className="bg-blue-100 p-2 rounded-lg">
+                  <User className="text-blue-600" size={18} />
+                </div>
+
+                <h2 className="font-semibold text-gray-800">
+                  {a.name}
+                </h2>
+              </div>
+
+              <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">
+                {a.role}
+              </span>
+            </div>
+
+            {/* DETAILS */}
+            <div className="space-y-2 text-sm text-gray-600">
+
+              <div className="flex items-center gap-2">
+                <Mail size={14} />
+                {a.email}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Phone size={14} />
+                {a.phone}
+              </div>
+
+            </div>
+
+            {/* ACTIONS */}
+            <div className="flex justify-end gap-2 mt-4">
+
+              <button
+                onClick={() => handleEdit(a)}
+                className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-50 text-blue-600 rounded hover:bg-blue-100"
+              >
+                <Pencil size={14} /> Edit
+              </button>
+
+              <button
+                onClick={() => setDeleteId(a.id)}
+                className="flex items-center gap-1 px-3 py-1 text-sm bg-red-50 text-red-600 rounded hover:bg-red-100"
+              >
+                <Trash2 size={14} /> Delete
+              </button>
+
+            </div>
+
+          </div>
+        ))}
+
       </div>
+
+      {filteredAdmins.length === 0 && (
+        <div className="text-center text-gray-400 py-10">
+          No admins found 😔
+        </div>
+      )}
+
       {deleteId && (
-  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-    <div className="bg-white p-6 rounded-xl w-80 shadow-lg">
+          <div className="bg-white p-6 rounded-xl w-80 shadow-lg">
 
-      <h2 className="text-lg font-semibold mb-2">
-        Delete Admin
-      </h2>
+            <h2 className="text-lg font-semibold mb-2">
+              Delete Admin
+            </h2>
 
-      <p className="text-sm text-gray-600 mb-4">
-        Are you sure you want to delete this admin?
-      </p>
+            <p className="text-sm text-gray-600 mb-4">
+              Are you sure you want to delete this admin?
+            </p>
 
-      <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2">
 
-        <button
-          onClick={() => setDeleteId(null)}
-          className="px-3 py-1 border rounded"
-        >
-          Cancel
-        </button>
+              <button
+                onClick={() => setDeleteId(null)}
+                className="px-3 py-1 border rounded"
+              >
+                Cancel
+              </button>
 
-        <button
-          onClick={confirmDelete}
-          className="px-3 py-1 bg-red-600 text-white rounded"
-        >
-          Delete
-        </button>
+              <button
+                onClick={confirmDelete}
+                className="px-3 py-1 bg-red-600 text-white rounded"
+              >
+                Delete
+              </button>
 
-      </div>
-    </div>
-  </div>
-)}
+            </div>
+          </div>
+        </div>
+      )}
 
-{showSuccess && (
-  <div className="fixed top-5 right-5 bg-green-600 text-white px-4 py-2 rounded shadow-lg">
-    Admin deleted successfully ✅
-  </div>
-)}
+      {showSuccess && (
+        <div className="fixed top-5 right-5 bg-green-600 text-white px-4 py-2 rounded shadow-lg">
+          Admin deleted successfully ✅
+        </div>
+      )}
 
       {editModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
