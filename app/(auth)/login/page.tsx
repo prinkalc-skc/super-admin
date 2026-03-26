@@ -13,34 +13,42 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: any) => {
-    e.preventDefault();
-    setLoading(true);
+  e.preventDefault();
+  setLoading(true);
 
+  try {
     const res = await loginApi({ email, password });
 
     if (res.status) {
-      // ✅ SUCCESS POPUP
       await Swal.fire({
         title: "Login Successful 🎉",
         text: "Redirecting to dashboard...",
         icon: "success",
         timer: 1500,
         showConfirmButton: false,
-
       });
+
       localStorage.setItem("token", res.token);
 
       router.replace("/dashboard");
     } else {
-      // ❌ ERROR POPUP
-      Swal.fire({
+      await Swal.fire({
         title: "Login Failed ❌",
         text: res.message,
         icon: "error",
         confirmButtonColor: "#dc2626",
       });
     }
-  };
+  } catch (error) {
+    await Swal.fire({
+      title: "Error ⚠️",
+      text: "Something went wrong",
+      icon: "error",
+    });
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="flex items-center justify-center h-screen">

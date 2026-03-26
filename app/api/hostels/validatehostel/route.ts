@@ -47,7 +47,7 @@ export async function POST(req: Request) {
             { expiresIn: "1d" }
         );
 
-        // ✅ SINGLE RESPONSE (IMPORTANT)
+        // SINGLE RESPONSE (IMPORTANT)
         const response = NextResponse.json({
             status: true,
             message: "Login successful",
@@ -56,10 +56,11 @@ export async function POST(req: Request) {
                 id: user.id,
                 email: user.email,
                 role: user.role || userType,
+                dbName: user.dbName || null,
             },
         });
 
-        // ✅ SET COOKIE
+        //  SET COOKIE
         response.cookies.set("token", token, {
             httpOnly: true,
             secure: false,

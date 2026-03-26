@@ -11,7 +11,7 @@ export const api = async (
       ...(token && { Authorization: `Bearer ${token}` }),
     },
 
-    // 🔥 THIS LINE FIXES EVERYTHING
+    //  THIS LINE FIXES EVERYTHING
     credentials: "include",
     mode: "same-origin",
     body: data ? JSON.stringify(data) : null,

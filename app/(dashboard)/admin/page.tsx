@@ -131,7 +131,7 @@ export default function Admin() {
         <div className="bg-white p-4 rounded-xl shadow border">
           <p className="text-sm text-gray-500">Super Admin</p>
           <h2 className="text-xl font-bold text-blue-600">
-            {admins.filter(a => a.role === "super_admin").length}
+            {admins.length}
           </h2>
         </div>
 

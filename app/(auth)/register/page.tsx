@@ -21,7 +21,7 @@ export default function RegisterPage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // 🔥 VALIDATION
+  // VALIDATION
   const validate = () => {
     if (!form.name || !form.email || !form.password) {
       return "All required fields must be filled";
@@ -42,7 +42,7 @@ export default function RegisterPage() {
     return null;
   };
 
-  // 🔥 SUBMIT
+  //  SUBMIT
   const handleSubmit = async (e: any) => {
     e.preventDefault();
 
@@ -113,20 +113,6 @@ export default function RegisterPage() {
             onChange={handleChange}
             className="input"
           />
-
-          {/* <input
-            name="hostelName"
-            placeholder="Hostel Name"
-            onChange={handleChange}
-            className="input"
-          /> */}
-
-          {/* <input
-            name="gstin"
-            placeholder="GST (optional)"
-            onChange={handleChange}
-            className="input"
-          /> */}
 
           <input
             name="address"

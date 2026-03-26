@@ -9,13 +9,13 @@ export async function GET(req: Request) {
     const days = Number(range);
     const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-    // ✅ TOTAL HOSTELS
+    // TOTAL HOSTELS
     const totalHostels = await prisma.hostel.count();
 
-    // ✅ TOTAL ADMINS
+    // TOTAL ADMINS
     const totalAdmins = await prisma.admin.count();
 
-    // ✅ NEW HOSTELS IN RANGE
+    //NEW HOSTELS IN RANGE
     const newHostels = await prisma.hostel.count({
       where: {
         createdAt: {
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
       },
     });
 
-    // ✅ PREVIOUS PERIOD (for growth %)
+    // PREVIOUS PERIOD (for growth %)
     const prevStart = new Date(
       startDate.getTime() - days * 24 * 60 * 60 * 1000
     );
@@ -38,13 +38,13 @@ export async function GET(req: Request) {
       },
     });
 
-    // ✅ GROWTH %
+    // GROWTH %
     const growth =
       prevHostels === 0
         ? 100
         : ((newHostels - prevHostels) / prevHostels) * 100;
 
-    // ✅ ACTIVE HOSTELS
+    // ACTIVE HOSTELS
     const activeHostels = await prisma.hostel.count({
       where: {
         updatedAt: {
@@ -53,7 +53,7 @@ export async function GET(req: Request) {
       },
     });
 
-    // ✅ RECENT ADMINS
+    // RECENT ADMINS
     const recentAdmins = await prisma.admin.findMany({
       take: 5,
       orderBy: { id: "desc" },
@@ -63,7 +63,7 @@ export async function GET(req: Request) {
       },
     });
 
-    // ✅ CHART DATA (GROUP BY MONTH)
+    // CHART DATA (GROUP BY MONTH)
     const allHostels = await prisma.hostel.findMany({
       select: {
         createdAt: true,

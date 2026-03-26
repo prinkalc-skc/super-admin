@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       address,
     } = body;
 
-    // ✅ VALIDATION
+    // VALIDATION
     if (!name || !email || !password) {
       return NextResponse.json(
         { status: false, message: "Required fields missing" },
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // ✅ EMAIL VALIDATION
+    // EMAIL VALIDATION
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json(
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // ✅ PASSWORD VALIDATION
+    // PASSWORD VALIDATION
     if (password.length < 6) {
       return NextResponse.json(
         { status: false, message: "Password must be 6+ characters" },
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // ✅ PHONE VALIDATION
+    // PHONE VALIDATION
     if (phone && !/^[0-9]{10}$/.test(phone)) {
       return NextResponse.json(
         { status: false, message: "Invalid phone number" },
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // ✅ DUPLICATE EMAIL CHECK (OPTIMIZED)
+    // DUPLICATE EMAIL CHECK (OPTIMIZED)
     const existing = await prisma.admin.findUnique({
       where: { email },
     });
@@ -63,31 +63,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // ✅ HASH PASSWORD
+    // HASH PASSWORD
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // ✅ GENERATE DB NAME
-//     const formatHostelName = (name: string) =>
-//       name
-//         .toLowerCase()
-//         .replace(/\s+/g, "_")
-//         .replace(/[^a-z0-9_]/g, "");
-
-//     const getTimestamp = () => {
-//       const now = new Date();
-//       const date = now.toISOString().slice(0, 10).replace(/-/g, "");
-//       const time = now.toTimeString().slice(0, 5).replace(":", "");
-//       return `${date}_${time}`;
-//     };
-// console.log("STEP 1: Request received");
-
-// const dbName = `${formatHostelName(hostelName)}_${getTimestamp()}`;
-
-// console.log("STEP 2: DB Name =", dbName);
-
-// await createHostelDB(dbName);
-
-// console.log("STEP 3: DB Created");
 
     // THEN SAVE DATA
     const result = await prisma.$transaction(async (tx : any) => {
@@ -101,19 +78,6 @@ export async function POST(req: Request) {
         },
       });
 
-      // const hostel = await tx.hostel.create({
-      //   data: {
-      //     name,
-      //     email,
-      //     password: hashedPassword,
-      //     phone,
-      //     hostelName,
-      //     dbName,
-      //     gstin,
-      //     address,
-      //   },
-      // });
-
       return { admin };
     });
     return NextResponse.json({
@@ -121,8 +85,6 @@ export async function POST(req: Request) {
       message: "Admin registered successfully",
       data: {
         adminId: result.admin.id,
-        // hostelId: result.hostel.id,
-        // dbName,
       },
     });
 
